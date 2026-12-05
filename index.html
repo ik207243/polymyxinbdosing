@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="zh-TW" data-app-version="202612">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#16a34a">
+  <title>Bobimixyn 劑量計算器 202612</title>
+  <style>
+    :root {
+      --green: #16a34a;
+      --green-dark: #166534;
+      --green-soft: #ecfdf3;
+      --blue: #2563eb;
+      --blue-dark: #1e40af;
+      --ink: #172033;
+      --text: #374151;
+      --muted: #64748b;
+      --subtle: #94a3b8;
+      --line: #e3e9e6;
+      --surface: #ffffff;
+      --page: #f1f4f3;
+      --danger: #991b1b;
+      --alert-red: #dc2626;
+      --warning: #92400e;
+      --ui-font: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --numeric-font: ui-rounded, "SF Pro Rounded", "Segoe UI", Arial, sans-serif;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background: var(--page);
+      font-family: var(--ui-font);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    }
+
+    .app {
+      width: min(100%, 1080px);
+      overflow: hidden;
+      border: 1px solid #dfe7e3;
+      border-radius: 20px;
+      background: var(--surface);
+      box-shadow: 0 18px 50px -25px rgba(20, 60, 40, 0.35);
+    }
+
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 26px;
+      border-bottom: 1px solid #edf1ef;
+      background: #fbfdfc;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      color: #ffffff;
+      background: var(--green);
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+    }
+
+    .brand-icon svg {
+      width: 21px;
+      height: 21px;
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--ink);
+      font-size: 20px;
+      line-height: 1.25;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+      font-weight: 500;
+    }
+
+    .version-badge {
+      flex: 0 0 auto;
+      padding: 5px 11px;
+      border: 1px solid #cdecd7;
+      border-radius: 999px;
+      color: var(--green-dark);
+      background: var(--green-soft);
+      font-family: var(--numeric-font);
+      font-size: 12.5px;
+      line-height: 1;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(365px, 0.92fr) minmax(495px, 1.28fr);
+    }
+
+    .controls {
+      padding: 26px;
+      border-right: 1px solid #edf1ef;
+    }
+
+    .results {
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .section-label {
+      display: block;
+      margin-bottom: 9px;
+      color: var(--text);
+      font-size: 13.5px;
+      line-height: 1.4;
+      font-weight: 700;
+    }
+
+    .section-label span {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .gender-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-bottom: 25px;
+    }
+
+    .gender-button {
+      min-height: 44px;
+      padding: 9px 14px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      color: #475569;
+      background: #e8ecea;
+      font-family: var(--ui-font);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+    }
+
+    .gender-button[aria-pressed="true"] {
+      color: #fff;
+      background: var(--green);
+      box-shadow: 0 3px 9px rgba(22, 163, 74, 0.22);
+    }
+
+    .gender-button:hover {
+      border-color: #c8d2cd;
+    }
+
+    .gender-button[aria-pressed="true"]:hover {
+      border-color: #15803d;
+    }
+
+    .gender-button:focus-visible {
+      outline: 3px solid rgba(37, 99, 235, 0.28);
+      outline-offset: 3px;
+    }
+
+    .input-field {
+      margin-bottom: 18px;
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .input-row label {
+      color: var(--text);
+      font-size: 14.5px;
+      line-height: 1.45;
+      font-weight: 700;
+    }
+
+    .number-input-wrap {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+      min-height: 46px;
+      padding: 7px 14px 7px 12px;
+      border: 1.5px solid #cfd9d4;
+      border-radius: 11px;
+      background: #fbfdfc;
+      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
+      transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+    }
+
+    .number-input-wrap:hover {
+      border-color: #9ec5ad;
+      background: #ffffff;
+    }
+
+    .number-input-wrap:focus-within {
+      border-color: var(--green);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.16);
+    }
+
+    .number-input-wrap.is-invalid {
+      border-color: var(--alert-red);
+      background: #fff8f8;
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
+    }
+
+    .number-input {
+      width: 96px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--green);
+      font-family: var(--numeric-font);
+      font-size: 25px;
+      line-height: 1.1;
+      font-weight: 750;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      outline: none;
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+
+    .number-input::-webkit-outer-spin-button,
+    .number-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .number-input-wrap .unit {
+      color: var(--muted);
+      font-family: var(--numeric-font);
+      font-size: 13.5px;
+      font-weight: 650;
+      user-select: none;
+    }
+
+    .input-hint {
+      display: none;
+      margin: 5px 0 0;
+      color: var(--alert-red);
+      font-size: 12px;
+      line-height: 1.4;
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .input-hint.is-visible {
+      display: block;
+    }
+
+    .weight-summary {
+      margin-top: 22px;
+      overflow: hidden;
+      border: 1px solid #e0e7e3;
+      border-radius: 13px;
+      background: #f7f9f8;
+    }
+
+    .weight-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      text-align: center;
+    }
+
+    .weight-cell {
+      min-width: 0;
+      padding: 12px 5px;
+    }
+
+    .weight-cell + .weight-cell {
+      border-left: 1px solid #e0e7e3;
+    }
+
+    .weight-name {
+      margin-bottom: 3px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.3;
+      font-weight: 650;
+      letter-spacing: 0.35px;
+    }
+
+    .weight-number {
+      overflow-wrap: anywhere;
+      color: var(--text);
+      font-family: var(--numeric-font);
+      font-size: 16px;
+      line-height: 1.35;
+      font-weight: 750;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .formula-note {
+      padding: 10px 12px;
+      border-top: 1px solid #e0e7e3;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .dose-weight-note {
+      margin: 11px 0 0;
+      color: #15803d;
+      font-size: 13px;
+      line-height: 1.55;
+      font-weight: 650;
+    }
+
+    .dose-card {
+      padding: 16px 0 15px;
+      border-top: 3px solid var(--accent);
+      border-bottom: 1px solid #edf1ef;
+    }
+
+    .dose-card.loading {
+      --accent: var(--green);
+      --accent-dark: var(--green-dark);
+    }
+
+    .dose-card.maintenance {
+      --accent: var(--blue);
+      --accent-dark: var(--blue-dark);
+    }
+
+    .dose-heading {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 13px;
+    }
+
+    .dose-title {
+      margin: 0;
+      color: var(--accent-dark);
+      font-size: 16px;
+      line-height: 1.35;
+      font-weight: 800;
+    }
+
+    .dose-regimen {
+      margin: 4px 0 0;
+      color: var(--accent);
+      font-size: 12.5px;
+      line-height: 1.6;
+      font-weight: 600;
+    }
+
+    .infusion-highlight {
+      display: inline-block;
+      margin: 0 2px;
+      padding: 1px 7px;
+      border: 1px solid #fecaca;
+      border-radius: 6px;
+      color: var(--alert-red);
+      background: #fef2f2;
+      font-size: 16px;
+      line-height: 1.35;
+      font-weight: 800;
+      vertical-align: baseline;
+    }
+
+    .dose-values {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr 1fr;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .dose-metric {
+      min-width: 0;
+      text-align: right;
+    }
+
+    .dose-metric:first-child {
+      text-align: left;
+    }
+
+    .metric-label {
+      display: block;
+      margin-bottom: 3px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.3;
+      font-weight: 650;
+    }
+
+    .metric-value {
+      display: block;
+      color: #111827;
+      font-family: var(--numeric-font);
+      font-size: 17px;
+      line-height: 1.25;
+      font-weight: 750;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .dose-metric:first-child .metric-value {
+      font-size: 29px;
+      line-height: 1;
+    }
+
+    .metric-unit {
+      margin-left: 3px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .dose-detail {
+      margin: 11px 0 0;
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.6;
+    }
+
+    .alert-box {
+      display: none;
+      padding: 13px 14px;
+      border-left: 4px solid #f59e0b;
+      border-radius: 9px;
+      color: var(--warning);
+      background: #fffbeb;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .alert-box.is-visible {
+      display: block;
+    }
+
+    .alert-box p {
+      margin: 0;
+    }
+
+    .alert-box p + p {
+      margin-top: 4px;
+    }
+
+    .logic-notes {
+      padding-top: 13px;
+      border-top: 1px solid #edf1ef;
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.7;
+    }
+
+    .logic-notes p {
+      margin: 0;
+    }
+
+    .logic-notes p + p {
+      margin-top: 4px;
+    }
+
+    .disclaimer {
+      padding: 16px 26px 17px;
+      border-top: 1px solid #f4d6d6;
+      color: #a11b1b;
+      background: #fff7f7;
+      font-size: 12.5px;
+      line-height: 1.65;
+    }
+
+    .disclaimer-title {
+      margin: 0 0 6px;
+      color: var(--danger);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .disclaimer p {
+      margin: 0;
+    }
+
+    .disclaimer p + p {
+      margin-top: 7px;
+    }
+
+    .footer-version {
+      color: var(--muted);
+      font-family: var(--numeric-font);
+    }
+
+    .noscript {
+      margin: 14px;
+      padding: 12px;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      color: #991b1b;
+      background: #fef2f2;
+      font-size: 14px;
+    }
+
+    @media (min-width: 961px) {
+      .page {
+        padding: max(30px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(38px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+      }
+
+      .app {
+        border-radius: 22px;
+        box-shadow: 0 22px 60px -28px rgba(20, 60, 40, 0.38);
+      }
+
+      .app-header {
+        padding: 24px 32px;
+      }
+
+      .brand {
+        gap: 14px;
+      }
+
+      .brand-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 11px;
+      }
+
+      .brand-icon svg {
+        width: 23px;
+        height: 23px;
+      }
+
+      h1 {
+        font-size: 23px;
+      }
+
+      .subtitle {
+        font-size: 14px;
+      }
+
+      .version-badge {
+        padding: 6px 12px;
+        font-size: 13px;
+      }
+
+      .controls,
+      .results {
+        padding: 32px;
+      }
+
+      .section-label {
+        margin-bottom: 10px;
+        font-size: 14px;
+      }
+
+      .gender-switch {
+        gap: 10px;
+        margin-bottom: 28px;
+      }
+
+      .gender-button {
+        min-height: 48px;
+        font-size: 16px;
+      }
+
+      .input-field {
+        margin-bottom: 20px;
+      }
+
+      .input-row label {
+        font-size: 15.5px;
+      }
+
+      .number-input {
+        width: 104px;
+        font-size: 28px;
+      }
+
+      .number-input-wrap .unit {
+        font-size: 14px;
+      }
+
+      .weight-cell {
+        padding: 14px 7px;
+      }
+
+      .weight-name {
+        font-size: 12.5px;
+      }
+
+      .weight-number {
+        font-size: 17px;
+      }
+
+      .formula-note {
+        padding: 11px 13px;
+        font-size: 12.5px;
+      }
+
+      .dose-weight-note {
+        margin-top: 12px;
+        font-size: 13.5px;
+      }
+
+      .results {
+        gap: 18px;
+      }
+
+      .dose-card {
+        padding: 19px 0 18px;
+      }
+
+      .dose-heading {
+        margin-bottom: 15px;
+      }
+
+      .dose-title {
+        font-size: 17.5px;
+      }
+
+      .dose-regimen {
+        font-size: 13px;
+      }
+
+      .infusion-highlight {
+        font-size: 17.5px;
+      }
+
+      .dose-values {
+        gap: 14px;
+      }
+
+      .metric-label {
+        font-size: 12.5px;
+      }
+
+      .metric-value {
+        font-size: 18.5px;
+      }
+
+      .dose-metric:first-child .metric-value {
+        font-size: 34px;
+      }
+
+      .metric-unit {
+        font-size: 14px;
+      }
+
+      .dose-detail {
+        margin-top: 13px;
+        font-size: 13px;
+      }
+
+      .alert-box {
+        padding: 14px 15px;
+        font-size: 13.5px;
+      }
+
+      .logic-notes {
+        padding-top: 15px;
+        font-size: 13px;
+        line-height: 1.75;
+      }
+
+      .disclaimer {
+        padding: 18px 32px 20px;
+        font-size: 13px;
+      }
+
+      .disclaimer-title {
+        font-size: 13.5px;
+      }
+    }
+
+    @media (max-width: 960px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .controls {
+        border-right: 0;
+        border-bottom: 1px solid #edf1ef;
+      }
+    }
+
+    @media (min-width: 601px) and (max-width: 960px) {
+      .page {
+        padding: max(24px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(30px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+      }
+
+      .app {
+        width: min(100%, 780px);
+      }
+
+      .app-header {
+        padding: 22px 28px;
+      }
+
+      .brand-icon {
+        width: 40px;
+        height: 40px;
+      }
+
+      h1 {
+        font-size: 22px;
+      }
+
+      .subtitle {
+        font-size: 13.5px;
+      }
+
+      .version-badge {
+        font-size: 13px;
+      }
+
+      .controls,
+      .results {
+        padding: 28px 30px;
+      }
+
+      .section-label {
+        font-size: 13.5px;
+      }
+
+      .gender-button {
+        min-height: 46px;
+        font-size: 15.5px;
+      }
+
+      .input-row label {
+        font-size: 15px;
+      }
+
+      .number-input {
+        font-size: 27px;
+      }
+
+      .weight-number {
+        font-size: 16.5px;
+      }
+
+      .results {
+        gap: 18px;
+      }
+
+      .dose-title {
+        font-size: 17px;
+      }
+
+      .dose-regimen {
+        font-size: 13px;
+      }
+
+      .infusion-highlight {
+        font-size: 17px;
+      }
+
+      .metric-value {
+        font-size: 18px;
+      }
+
+      .dose-metric:first-child .metric-value {
+        font-size: 32px;
+      }
+
+      .dose-detail,
+      .logic-notes {
+        font-size: 13px;
+      }
+
+      .disclaimer {
+        padding: 17px 30px 19px;
+        font-size: 13px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .page {
+        padding: 14px 10px 20px;
+      }
+
+      .app {
+        border-radius: 16px;
+      }
+
+      .controls,
+      .results {
+        padding: 22px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .app-header {
+        padding: 17px 18px;
+      }
+
+      .brand {
+        gap: 10px;
+      }
+
+      .brand-icon {
+        width: 36px;
+        height: 36px;
+      }
+
+      .subtitle {
+        font-size: 12.5px;
+      }
+
+      .version-badge {
+        padding: 4px 9px;
+        font-size: 12px;
+      }
+
+      .controls,
+      .results {
+        padding: 20px 18px;
+      }
+
+      .number-input {
+        width: 72px;
+        font-size: 23px;
+      }
+
+      .dose-values {
+        grid-template-columns: 1.25fr 1fr;
+        row-gap: 12px;
+      }
+
+      .dose-metric:nth-child(3) {
+        grid-column: 2;
+      }
+
+      .dose-metric:nth-child(2),
+      .dose-metric:nth-child(3) {
+        text-align: right;
+      }
+
+      .disclaimer {
+        padding: 15px 18px 17px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .app-header {
+        align-items: flex-start;
+      }
+
+      .version-badge {
+        margin-top: 2px;
+      }
+
+      .dose-values {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .dose-metric:first-child {
+        grid-column: 1 / -1;
+      }
+
+      .dose-metric:first-child .metric-value {
+        font-size: 28px;
+      }
+
+      .dose-metric:nth-child(2) {
+        text-align: left;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <noscript>
+    <p class="noscript">此劑量計算器需要啟用 JavaScript 才能即時計算，請於瀏覽器設定中開啟 JavaScript。</p>
+  </noscript>
+
+  <main class="page">
+    <section class="app" aria-labelledby="app-title">
+      <header class="app-header">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+            </svg>
+          </div>
+          <div>
+            <h1 id="app-title">Bobimixyn 劑量計算器</h1>
+            <p class="subtitle">Polymyxin B Sulfate</p>
+          </div>
+        </div>
+        <span class="version-badge" aria-label="版本 202612">202612</span>
+      </header>
+
+      <div class="workspace">
+        <section class="controls" aria-label="病人參數">
+          <span class="section-label">性別 <span>（用於 IBW / ABW）</span></span>
+          <div class="gender-switch" role="group" aria-label="性別">
+            <button type="button" id="btn-male" class="gender-button" aria-pressed="true">男性</button>
+            <button type="button" id="btn-female" class="gender-button" aria-pressed="false">女性</button>
+          </div>
+
+          <div class="input-field">
+            <div class="input-row">
+              <label for="height-input">身高 Height</label>
+              <div class="number-input-wrap" id="height-wrap">
+                <input
+                  type="number"
+                  id="height-input"
+                  class="number-input"
+                  inputmode="decimal"
+                  min="50"
+                  max="250"
+                  step="any"
+                  value="170"
+                  aria-label="身高，公分"
+                >
+                <span class="unit">cm</span>
+              </div>
+            </div>
+            <p id="height-hint" class="input-hint" role="alert">請輸入 50–250 cm 之間的數值</p>
+          </div>
+
+          <div class="input-field">
+            <div class="input-row">
+              <label for="weight-input">實際體重 TBW</label>
+              <div class="number-input-wrap" id="weight-wrap">
+                <input
+                  type="number"
+                  id="weight-input"
+                  class="number-input"
+                  inputmode="decimal"
+                  min="10"
+                  max="300"
+                  step="any"
+                  value="60"
+                  aria-label="實際體重，公斤"
+                >
+                <span class="unit">kg</span>
+              </div>
+            </div>
+            <p id="weight-hint" class="input-hint" role="alert">請輸入 10–300 kg 之間的數值</p>
+          </div>
+
+          <div class="weight-summary" aria-label="體重參數">
+            <div class="weight-grid">
+              <div class="weight-cell">
+                <div class="weight-name">TBW</div>
+                <div class="weight-number" id="disp-tbw">60 kg</div>
+              </div>
+              <div class="weight-cell">
+                <div class="weight-name">IBW</div>
+                <div class="weight-number" id="disp-ibw">66.0 kg</div>
+              </div>
+              <div class="weight-cell">
+                <div class="weight-name">ABW</div>
+                <div class="weight-number" id="disp-abw">63.6 kg</div>
+              </div>
+            </div>
+            <div class="formula-note">
+              IBW：Devine formula<br>
+              ABW = IBW + 0.4 × (TBW − IBW)
+            </div>
+          </div>
+          <p id="dose-weight-note" class="dose-weight-note"></p>
+        </section>
+
+        <section class="results" aria-label="劑量結果" aria-live="polite">
+          <article class="dose-card loading">
+            <div class="dose-heading">
+              <div>
+                <h2 class="dose-title">起始 Loading Dose</h2>
+                <p class="dose-regimen">
+                  2.0 mg/kg · 以 TBW 計算 · <span class="infusion-highlight">輸注 &gt; 2 hr</span>
+                </p>
+              </div>
+            </div>
+            <div class="dose-values">
+              <div class="dose-metric">
+                <span class="metric-label">建議給藥</span>
+                <span class="metric-value"><span id="load-vial">2.4</span><span class="metric-unit">vial</span></span>
+              </div>
+              <div class="dose-metric">
+                <span class="metric-label">劑量</span>
+                <span class="metric-value" id="load-mg">120 mg</span>
+              </div>
+              <div class="dose-metric">
+                <span class="metric-label">單位</span>
+                <span class="metric-value" id="load-ku">1,200 KU</span>
+              </div>
+            </div>
+            <p class="dose-detail" id="load-detail"></p>
+          </article>
+
+          <article class="dose-card maintenance">
+            <div class="dose-heading">
+              <div>
+                <h2 class="dose-title">維持 Maintenance Dose</h2>
+                <p class="dose-regimen">
+                  1.5 mg/kg q12h · <span class="infusion-highlight">輸注 &gt; 1 hr</span> · 首劑於 Loading 後 12 hr
+                </p>
+              </div>
+            </div>
+            <div class="dose-values">
+              <div class="dose-metric">
+                <span class="metric-label">建議給藥</span>
+                <span class="metric-value"><span id="maint-vial">1.8</span><span class="metric-unit">vial</span></span>
+              </div>
+              <div class="dose-metric">
+                <span class="metric-label">劑量</span>
+                <span class="metric-value" id="maint-mg">90 mg</span>
+              </div>
+              <div class="dose-metric">
+                <span class="metric-label">單位</span>
+                <span class="metric-value" id="maint-ku">900 KU</span>
+              </div>
+            </div>
+            <p class="dose-detail" id="maint-detail"></p>
+          </article>
+
+          <div id="alert-box" class="alert-box" role="status"></div>
+
+          <div class="logic-notes">
+            <p>・Loading Dose：一律使用 <strong>TBW</strong>（2.0 mg/kg）；Maintenance Dose：BMI &lt; 30 使用 <strong>TBW</strong>，BMI ≥ 30 使用 <strong>ABW</strong>（1.5 mg/kg q12h）。</p>
+            <p>・主顯示為實務建議給藥量，四捨五入至 5 mg = 50 KU = 0.1 vial。</p>
+            <p>・Maintenance Dose 上限為 125 mg（2.5 vial）q12h，先四捨五入再套用上限。</p>
+            <p>・肝腎不全、ECMO、CRRT 等無須調整。每支 = 50 mg = 500 KU。</p>
+          </div>
+        </section>
+      </div>
+
+      <footer class="disclaimer">
+        <p class="disclaimer-title">⚠️ 免責聲明 / Disclaimer</p>
+        <p>本工具僅供醫療專業人員參考使用，計算結果不得取代臨床判斷、正式醫囑或藥師核對。實際給藥劑量應由具執照之醫師或藥師依個別病人狀況決定，本工具作者及開發者對因使用本工具所致之任何醫療決策後果不承擔任何法律責任。</p>
+        <p>This tool is intended for use by qualified healthcare professionals as a reference only. Results do not substitute for clinical judgment, formal prescribing decisions, or pharmacist verification. Actual dosing must be determined by a licensed physician or pharmacist based on individual patient circumstances. The authors and developers accept no liability for any clinical outcomes resulting from the use of this tool.</p>
+        <p class="footer-version">版本：202612</p>
+      </footer>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const LOADING_MG_PER_KG = 2.0;
+      const MAINT_MG_PER_KG = 1.5;
+      const MAINT_CAP_MG = 125;
+      const MG_PER_VIAL = 50;
+      const KU_PER_MG = 10;
+      const ROUND_STEP_MG = 5;
+
+      const LIMITS = {
+        height: { min: 50, max: 250 },
+        weight: { min: 10, max: 300 }
+      };
+
+      const state = {
+        sex: "male",
+        heightCm: 170,
+        tbwKg: 60
+      };
+
+      const el = {
+        btnMale: document.getElementById("btn-male"),
+        btnFemale: document.getElementById("btn-female"),
+        heightInput: document.getElementById("height-input"),
+        heightWrap: document.getElementById("height-wrap"),
+        heightHint: document.getElementById("height-hint"),
+        weightInput: document.getElementById("weight-input"),
+        weightWrap: document.getElementById("weight-wrap"),
+        weightHint: document.getElementById("weight-hint"),
+        dispTbw: document.getElementById("disp-tbw"),
+        dispIbw: document.getElementById("disp-ibw"),
+        dispAbw: document.getElementById("disp-abw"),
+        doseWeightNote: document.getElementById("dose-weight-note"),
+        loadVial: document.getElementById("load-vial"),
+        loadMg: document.getElementById("load-mg"),
+        loadKu: document.getElementById("load-ku"),
+        loadDetail: document.getElementById("load-detail"),
+        maintVial: document.getElementById("maint-vial"),
+        maintMg: document.getElementById("maint-mg"),
+        maintKu: document.getElementById("maint-ku"),
+        maintDetail: document.getElementById("maint-detail"),
+        alertBox: document.getElementById("alert-box")
+      };
+
+      function clamp(val, min, max) {
+        return Math.min(Math.max(val, min), max);
+      }
+
+      function formatWeight(val) {
+        return Number.isInteger(val) ? String(val) : val.toFixed(1);
+      }
+
+      function roundToStep(val, step) {
+        return Math.round(val / step) * step;
+      }
+
+      function setSex(sex) {
+        state.sex = sex;
+        el.btnMale.setAttribute("aria-pressed", String(sex === "male"));
+        el.btnFemale.setAttribute("aria-pressed", String(sex === "female"));
+        render();
+      }
+
+      function render() {
+        const { sex, heightCm, tbwKg } = state;
+
+        const heightM = heightCm / 100;
+        const bmi = tbwKg / (heightM * heightM);
+
+        // Devine formula (metric)
+        const ibwBase = sex === "male" ? 50 : 45.5;
+        const ibw = ibwBase + 0.91 * (heightCm - 152.4);
+        const abw = ibw + 0.4 * (tbwKg - ibw);
+
+        el.dispTbw.textContent = `${formatWeight(tbwKg)} kg`;
+        el.dispIbw.textContent = `${ibw.toFixed(1)} kg`;
+        el.dispAbw.textContent = `${abw.toFixed(1)} kg`;
+
+        const isObese = bmi >= 30;
+        const maintWeight = isObese ? abw : tbwKg;
+        const bmiText = bmi.toFixed(1);
+
+        if (isObese) {
+          el.doseWeightNote.innerHTML =
+            `Maintenance Dose 使用 ABW <strong>${abw.toFixed(1)} kg</strong>（BMI ${bmiText} ≥ 30）`;
+        } else {
+          el.doseWeightNote.innerHTML =
+            `Maintenance Dose 使用 TBW <strong>${formatWeight(tbwKg)} kg</strong>（BMI ${bmiText} &lt; 30）`;
+        }
+
+        // Loading Dose: 2.0 mg/kg using TBW
+        const loadRaw = LOADING_MG_PER_KG * tbwKg;
+        const loadDoseMg = roundToStep(loadRaw, ROUND_STEP_MG);
+        const loadVial = (loadDoseMg / MG_PER_VIAL).toFixed(1);
+        const loadKu = (loadDoseMg * KU_PER_MG).toLocaleString("en-US");
+
+        el.loadVial.textContent = loadVial;
+        el.loadMg.textContent = `${loadDoseMg} mg`;
+        el.loadKu.textContent = `${loadKu} KU`;
+        el.loadDetail.textContent =
+          `計算值 ${loadRaw.toFixed(1)} mg → 建議給藥量 ${loadDoseMg} mg（四捨五入至 5 mg / 50 KU / 0.1 vial）`;
+
+        // Maintenance Dose: 1.5 mg/kg q12h using TBW (BMI < 30) or ABW (BMI >= 30), cap 125 mg
+        const maintRaw = MAINT_MG_PER_KG * maintWeight;
+        const maintRounded = roundToStep(maintRaw, ROUND_STEP_MG);
+        const isCapped = maintRaw > MAINT_CAP_MG;
+        const maintDoseMg = Math.min(maintRounded, MAINT_CAP_MG);
+        const maintVial = (maintDoseMg / MG_PER_VIAL).toFixed(1);
+        const maintKu = (maintDoseMg * KU_PER_MG).toLocaleString("en-US");
+
+        el.maintVial.textContent = maintVial;
+        el.maintMg.textContent = `${maintDoseMg} mg`;
+        el.maintKu.textContent = `${maintKu} KU`;
+        el.maintDetail.textContent =
+          `計算值 ${maintRaw.toFixed(1)} mg → 建議給藥量 ${maintDoseMg} mg q12h（四捨五入至 5 mg / 50 KU / 0.1 vial${isCapped ? "，並套用 125 mg 上限" : ""}）`;
+
+        // Dynamic clinical alerts
+        const alerts = [];
+        if (isObese) {
+          alerts.push(
+            `<p><strong>BMI ≥ 30（${bmiText}）</strong>：維持劑量已自動改用 ABW（${abw.toFixed(1)} kg）計算。</p>`
+          );
+        }
+        if (isCapped) {
+          alerts.push(
+            `<p><strong>達最大劑量上限</strong>：維持劑量計算值為 ${maintRaw.toFixed(1)} mg，建議給藥量已限制為 ${MAINT_CAP_MG} mg（${(MAINT_CAP_MG / MG_PER_VIAL).toFixed(1)} vial）q12h。</p>`
+          );
+        }
+
+        if (alerts.length > 0) {
+          el.alertBox.innerHTML = alerts.join("");
+          el.alertBox.classList.add("is-visible");
+        } else {
+          el.alertBox.innerHTML = "";
+          el.alertBox.classList.remove("is-visible");
+        }
+      }
+
+      function handleNumericInput(inputEl, wrapEl, hintEl, stateKey, limits) {
+        const raw = inputEl.value.trim();
+        const parsed = Number(raw);
+        if (raw === "" || !Number.isFinite(parsed) || parsed < limits.min || parsed > limits.max) {
+          wrapEl.classList.add("is-invalid");
+          hintEl.classList.add("is-visible");
+          return;
+        }
+        wrapEl.classList.remove("is-invalid");
+        hintEl.classList.remove("is-visible");
+        state[stateKey] = parsed;
+        render();
+      }
+
+      function handleNumericBlur(inputEl, wrapEl, hintEl, stateKey, limits) {
+        const raw = inputEl.value.trim();
+        const parsed = Number(raw);
+        if (raw === "" || !Number.isFinite(parsed)) {
+          inputEl.value = String(state[stateKey]);
+        } else {
+          const clamped = clamp(parsed, limits.min, limits.max);
+          state[stateKey] = clamped;
+          inputEl.value = String(clamped);
+        }
+        wrapEl.classList.remove("is-invalid");
+        hintEl.classList.remove("is-visible");
+        render();
+      }
+
+      el.btnMale.addEventListener("click", () => setSex("male"));
+      el.btnFemale.addEventListener("click", () => setSex("female"));
+
+      el.heightInput.addEventListener("input", () => {
+        handleNumericInput(el.heightInput, el.heightWrap, el.heightHint, "heightCm", LIMITS.height);
+      });
+      el.heightInput.addEventListener("blur", () => {
+        handleNumericBlur(el.heightInput, el.heightWrap, el.heightHint, "heightCm", LIMITS.height);
+      });
+
+      el.weightInput.addEventListener("input", () => {
+        handleNumericInput(el.weightInput, el.weightWrap, el.weightHint, "tbwKg", LIMITS.weight);
+      });
+      el.weightInput.addEventListener("blur", () => {
+        handleNumericBlur(el.weightInput, el.weightWrap, el.weightHint, "tbwKg", LIMITS.weight);
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

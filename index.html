@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#16a34a">
-  <title>Bobimixyn 劑量計算器 202612</title>
+  <title>Bobimixyn 成人劑量計算器 202612</title>
   <style>
     :root {
       --green: #16a34a;
@@ -85,17 +85,17 @@
       align-items: center;
       justify-content: center;
       flex: 0 0 auto;
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
+      width: 44px;
+      height: 44px;
+      border-radius: 11px;
       color: #ffffff;
       background: var(--green);
       box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
     }
 
     .brand-icon svg {
-      width: 21px;
-      height: 21px;
+      width: 34px;
+      height: 34px;
     }
 
     h1 {
@@ -231,33 +231,34 @@
     }
 
     .infusion-guide {
-      padding: 13px 16px;
-      border: 1px solid #dce8e2;
-      border-left: 4px solid #0f766e;
+      padding: 14px 16px;
+      border: 1px solid #e5e7eb;
+      border-left: 4px solid var(--alert-red);
       border-radius: 12px;
-      background: #f5fbf8;
+      background: #fafafa;
     }
 
     .infusion-guide-title {
       margin: 0;
-      color: #115e59;
-      font-size: 14px;
       line-height: 1.4;
-      font-weight: 800;
+    }
+
+    .infusion-guide-title .infusion-highlight {
+      margin: 0;
     }
 
     .infusion-guide-list {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin: 9px 0 8px;
+      margin: 10px 0 8px;
       padding: 0;
       list-style: none;
     }
 
     .infusion-guide-list li {
       padding: 4px 10px;
-      border: 1px solid #cce3dc;
+      border: 1px solid #e2e8f0;
       border-radius: 8px;
       color: var(--ink);
       background: #ffffff;
@@ -463,14 +464,14 @@
       }
 
       .brand-icon {
-        width: 42px;
-        height: 42px;
-        border-radius: 11px;
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
       }
 
       .brand-icon svg {
-        width: 23px;
-        height: 23px;
+        width: 39px;
+        height: 39px;
       }
 
       h1 {
@@ -777,12 +778,15 @@
       <header class="app-header">
         <div class="brand">
           <div class="brand-icon" aria-hidden="true">
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+            <svg fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+              <rect x="7.5" y="1.8" width="9" height="3.1" rx="1"></rect>
+              <path d="M8.8 4.9v1.5L5.4 9.1a2.1 2.1 0 0 0-.65 1.52V19.6a2.6 2.6 0 0 0 2.6 2.6h9.3a2.6 2.6 0 0 0 2.6-2.6v-8.98a2.1 2.1 0 0 0-.65-1.52l-3.4-2.7V4.9"></path>
+              <path d="M4.75 11.3h14.5M4.75 18.3h14.5"></path>
+              <text x="12" y="16.3" text-anchor="middle" fill="currentColor" stroke="none" font-family="system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="4.4" font-weight="900" letter-spacing="0.2">BOBI</text>
             </svg>
           </div>
           <div>
-            <h1 id="app-title">Bobimixyn 劑量計算器</h1>
+            <h1 id="app-title">Bobimixyn 成人劑量計算器</h1>
             <p class="subtitle">Polymyxin B Sulfate</p>
           </div>
         </div>
@@ -791,7 +795,7 @@
       <div class="workspace">
         <section class="controls" aria-label="病人參數">
           <div class="input-field">
-            <label for="weight-input">實際體重 TBW</label>
+            <label for="weight-input">實際體重</label>
             <div class="number-input-wrap" id="weight-wrap">
               <input
                 type="number"
@@ -813,7 +817,7 @@
 
         <section class="results" aria-label="劑量結果" aria-live="polite">
           <aside class="infusion-guide" aria-label="建議輸注液量">
-            <p class="infusion-guide-title">建議輸注液量 每 vial &gt; 100 mL</p>
+            <p class="infusion-guide-title"><span class="infusion-highlight">建議輸注液量 每 vial &gt; 100 mL</span></p>
             <ul class="infusion-guide-list">
               <li>1 vial → 100 mL</li>
               <li>2 vial → 200 mL</li>
@@ -827,7 +831,7 @@
               <div>
                 <h2 class="dose-title">起始 Loading Dose</h2>
                 <p class="dose-regimen">
-                  2.0 mg/kg · 以 TBW 計算 · <span class="infusion-highlight">輸注 &gt; 2 hr</span>
+                  2.0 mg/kg · <span class="infusion-highlight">輸注 &gt; 2 hr</span>
                 </p>
               </div>
             </div>
@@ -852,7 +856,7 @@
             <div class="dose-heading">
               <div>
                 <h2 class="dose-title">維持 Maintenance Dose</h2>
-                <p class="dose-timing">首劑於 Loading 12 hr 後給予</p>
+                <p class="dose-timing">於首劑 12 hr 後給予</p>
                 <p class="dose-regimen">
                   1.25 mg/kg q12h · <span class="infusion-highlight">輸注 &gt; 1 hr</span>
                 </p>

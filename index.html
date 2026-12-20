@@ -222,6 +222,61 @@
       display: block;
     }
 
+    .quick-weights {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid #edf1ef;
+    }
+
+    .quick-weights-label {
+      display: block;
+      margin: 0 0 9px;
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.4;
+      font-weight: 650;
+    }
+
+    .quick-weights-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .preset-btn {
+      min-height: 36px;
+      padding: 6px 4px;
+      border: 1px solid #d4dfda;
+      border-radius: 9px;
+      background: #f8faf9;
+      color: var(--text);
+      font-family: var(--numeric-font);
+      font-size: 13px;
+      line-height: 1;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--green);
+      background: var(--green-soft);
+      color: var(--green-dark);
+    }
+
+    .preset-btn.is-active {
+      border-color: var(--green);
+      background: var(--green);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(22, 163, 74, 0.22);
+    }
+
+    .preset-btn:focus-visible {
+      outline: 3px solid rgba(37, 99, 235, 0.28);
+      outline-offset: 2px;
+    }
+
     .infusion-guide {
       padding: 14px 16px;
       border: 1px solid #e5e7eb;
@@ -838,6 +893,20 @@
             </div>
             <p class="input-caption">體重超過 80 kg 時，一律以 80 kg 計算</p>
             <p id="weight-hint" class="input-hint" role="alert">請輸入 10–300 kg 之間的數值</p>
+
+            <div class="quick-weights">
+              <span class="quick-weights-label">快速帶入體重</span>
+              <div class="quick-weights-grid" role="group" aria-label="快速帶入體重">
+                <button type="button" class="preset-btn" data-weight="45">45 kg</button>
+                <button type="button" class="preset-btn" data-weight="50">50 kg</button>
+                <button type="button" class="preset-btn" data-weight="55">55 kg</button>
+                <button type="button" class="preset-btn is-active" data-weight="60">60 kg</button>
+                <button type="button" class="preset-btn" data-weight="65">65 kg</button>
+                <button type="button" class="preset-btn" data-weight="70">70 kg</button>
+                <button type="button" class="preset-btn" data-weight="75">75 kg</button>
+                <button type="button" class="preset-btn" data-weight="80">80 kg</button>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -943,6 +1012,7 @@
         weightInput: document.getElementById("weight-input"),
         weightWrap: document.getElementById("weight-wrap"),
         weightHint: document.getElementById("weight-hint"),
+        presetButtons: Array.from(document.querySelectorAll(".preset-btn")),
         loadVial: document.getElementById("load-vial"),
         loadMg: document.getElementById("load-mg"),
         loadKu: document.getElementById("load-ku"),
@@ -970,8 +1040,18 @@
         return Math.floor((rawMg + 12.5 + 1e-9) / ROUND_STEP_MG) * ROUND_STEP_MG;
       }
 
+      function syncPresetButtons(weight) {
+        el.presetButtons.forEach((btn) => {
+          const presetVal = Number(btn.dataset.weight);
+          const active = Math.abs(weight - presetVal) < 1e-9;
+          btn.classList.toggle("is-active", active);
+          btn.setAttribute("aria-pressed", String(active));
+        });
+      }
+
       function render() {
         const { tbwKg } = state;
+        syncPresetButtons(tbwKg);
         const isWeightCapped = tbwKg > MAX_DOSING_WEIGHT_KG;
         const effectiveWeight = Math.min(tbwKg, MAX_DOSING_WEIGHT_KG);
         const capNote = isWeightCapped ? `（以 ${MAX_DOSING_WEIGHT_KG} kg 上限計算）` : "";
@@ -1040,6 +1120,17 @@
           el.alertBox.classList.remove("is-visible");
         }
       }
+
+      el.presetButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const val = Number(btn.dataset.weight);
+          state.tbwKg = val;
+          el.weightInput.value = String(val);
+          el.weightWrap.classList.remove("is-invalid");
+          el.weightHint.classList.remove("is-visible");
+          render();
+        });
+      });
 
       el.weightInput.addEventListener("input", () => {
         const raw = el.weightInput.value.trim();
